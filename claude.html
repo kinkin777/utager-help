@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://ceinlxdiogqtjyirrwzf.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Claude 连接 · UTager</title>
+<style>
+*{box-sizing:border-box;margin:0}html{color-scheme:light dark}
+:root{--b:#F0F0EC;--c:#fff;--i:#000;--s:#6B7079;--l:#E3E3DE;--r:#D9534A;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--b:#0E0F11;--c:#17191C;--i:#F4F4F2;--s:#9AA0A8;--l:#2B2E33;--on:#000}}
+body{background:var(--b);color:var(--i);font:15px/1.6 Inter,-apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif;min-height:100dvh;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:flex;justify-content:center}
+main{width:100%;max-width:420px}
+.n{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:26px}.n b{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--r);margin-right:9px}
+h1{font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em;margin-bottom:8px;text-wrap:balance}p{color:var(--s)}h1+p{margin-bottom:22px}
+.k{background:var(--c);border-radius:16px;padding:4px 18px;margin-bottom:14px}.k>*{padding:14px 0}.k>*+*{border-top:1px solid var(--l)}
+label.f{display:block}label.f span{display:block;font-size:13px;color:var(--s)}input[type=email],input[type=password]{width:100%;border:0;background:none;color:var(--i);font:inherit;font-size:17px;padding:4px 0 0;outline:0}label.f:focus-within span{color:var(--i)}
+.w{display:flex;gap:14px;align-items:center;cursor:pointer}.w div{flex:1;min-width:0}.w small,.k small{display:block;color:var(--s);font-size:13px;line-height:1.5}
+.w input{appearance:none;flex:none;width:50px;height:31px;border-radius:9.5px;background:var(--l);position:relative;cursor:pointer;transition:background .2s}.w input::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:7px;background:var(--c);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}.w input:checked{background:var(--i)}.w input:checked::after{transform:translateX(19px)}
+button{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;background:var(--i);color:var(--on)}button.g{background:none;color:var(--i);font-weight:500}button.x{color:var(--r)}button:active{transform:scale(.98)}button[disabled]{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--r);outline-offset:3px}label.f input:focus-visible{outline:0}
+.e{color:var(--r);min-height:24px;margin:2px 0 10px}ul{list-style:none;padding:0}li{display:flex;gap:12px;align-items:center}li div{flex:1;min-width:0;overflow-wrap:anywhere}li button{width:auto;padding:6px 12px;font-size:14px;border-radius:9px;background:var(--b);color:var(--i);flex:none}h2{font-size:15px;margin:24px 0 8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main><div class="n"><b></b>UTager</div><div id="m"></div></main>
+<script>
+(()=>{'use strict';
+const U='https://ceinlxdiogqtjyirrwzf.supabase.co/functions/v1/claude/page',id=new URLSearchParams(location.search).get('authorization_id')||'',M=document.getElementById('m');let T='',busy=0;
+if(top!==self){document.body.textContent='';return}
+const SAY={wrong:'邮箱或密码不对。',slow:'试得太多次了，等几分钟再试。',down:'公司数据库现在连不上，等一下再试。',login:'登录过期了，再登录一次。',expired:'这一页已经过期。回到 Claude，再按一次 Connect（连接）。',again:'以前同意过。先按「清掉重来」。',not_claude:'这个请求不是从 Claude 来的，已经挡住。不要同意，直接关掉这一页。',not_member:'这个账号还没有被老板同意，或者已经停用。',page:'这个网页的地址不对。'};
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k==='on'?e.addEventListener(t==='form'?'submit':t==='input'?'change':'click',a.on):k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c.filter(x=>x!=null));return e};
+const call=async(op,b={})=>{let r;try{r=await fetch(U,{method:'POST',headers:{'content-type':'application/json',...(T?{authorization:'Bearer '+T}:{})},body:JSON.stringify({op,...b}),referrerPolicy:'no-referrer'})}catch{throw{e:'down'}}if(r.status===404)throw{e:'down'};const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j};
+const err=x=>SAY[x?.e]||x?.say||'没有成功，再试一次。',E=el('p',{className:'e',role:'alert'});
+const run=async(f,...bs)=>{if(busy)return;busy=1;E.textContent='';bs.forEach(b=>b.disabled=true);try{await f()}catch(x){if(x?.e==='login'){T='';V.login()}E.textContent=err(x);if(['expired','not_claude'].includes(x?.e))V.end(x.e==='expired'?'这一页过期了':'先不要同意',err(x))}busy=0;bs.forEach(b=>b.disabled=false)};
+const put=(...c)=>{E.textContent='';M.replaceChildren(...c.filter(Boolean));scrollTo(0,0)},home=u=>/^https:\/\/claude\.(ai|com)\/api\/mcp\/auth_callback\?/.test(u||'');
+const leave=u=>{if(!home(u))throw{e:'not_claude'};T='';V.end('好了','正在回到 Claude。没有自动回去的话，回到 Claude 看一下就好。');location.replace(u)};
+const sw=(t,s,on,f)=>{const i=el('input',{type:'checkbox',checked:!!on,role:'switch',...(f?{on:f}:{})});return[el('label',{className:'w'},el('div',{},t,el('small',{},s)),i),i]};
+const V={
+ end(h,p){put(el('h1',{},h),el('p',{},p))},
+ login(){const a=el('input',{type:'email',autocomplete:'username',required:true,inputMode:'email'}),p=el('input',{type:'password',autocomplete:'current-password',required:true}),b=el('button',{type:'submit'},'登录');
+  put(el('h1',{},id?'让 Claude 连上 UTager':'Claude 连接'),el('p',{},'用你在 UTager 里的邮箱和密码登录。'),el('form',{on:e=>{e.preventDefault();run(async()=>{T=(await call('login',{email:a.value,password:p.value})).a;p.value='';await(id?V.ask():V.state())},b)}},el('div',{className:'k'},el('label',{className:'f'},el('span',{},'邮箱'),a),el('label',{className:'f'},el('span',{},'密码'),p)),E,b));a.focus()},
+ async ask(){const r=await call('look',{id});if(r.go)return leave(r.go);if(r.old){const b=el('button',{on:()=>run(async()=>{await call('off');V.end('清掉了','回到 Claude，再按一次 Connect（连接），这次会重新问你。')},b)},'清掉重来');return put(el('h1',{},'以前断开过'),el('p',{},'旧的许可还留着一点，先清掉，再连一次。'),E,b)}
+  const[f,fi]=sw('财务','钱的待办和知识。平常关着就好。'),[k,ki]=sw('个人内容','你个人的待办，和你自己写的复盘。'),y=el('button',{on:()=>run(async()=>leave((await call('yes',{id,finance:fi.checked,personal:ki.checked})).go),y,n)},'连上'),n=el('button',{className:'g',on:()=>run(async()=>leave((await call('no',{id})).go),y,n)},'不要');
+  put(el('h1',{},'让 Claude 用你的 UTager？'),el('p',{},'你现在是 '+r.me+'。Claude 看得到的，和你自己看得到的一样多。'),el('div',{className:'k'},el('div',{},'能做',el('small',{},'看和加待办、写总结和知识、每天放三条点子')),el('div',{},'不能做',el('small',{},'不能删东西，不能替你通过，看不到别人的复盘')),f,k),el('p',{},'连上以后回到 claude.ai。每次写的都能撤回，随时能断开。'),E,y,n)},
+ async state(s){s=s||await call('state');const bs=[];if(!s.on)return put(el('h1',{},'还没有连上'),el('p',{},'在 Claude 的连接设置里按 Connect（连接），会自己打开这一页来问你。'),E,el('button',{className:'g',on:V.out},'登出'));
+  const save=()=>run(async()=>{V.state(await call('set',{finance:fi.checked,personal:ki.checked}))},fi,ki),[f,fi]=sw('财务','钱的待办和知识',s.finance,save),[k,ki]=sw('个人内容','你个人的待办，和你自己写的复盘',s.personal,save),off=el('button',{className:'g x',on:()=>{if(off.dataset.y)return run(async()=>{await call('off');V.end('断开了','Claude 现在进不来。它写过的都还在。')},off);off.dataset.y=1;off.textContent='再按一次，马上断开'}},'断开 Claude'),
+  L=s.log.slice(0,40).map(x=>{const b=x.undone?el('small',{},'撤回了'):el('button',{on:()=>run(async()=>{const r=await call('undo',{n:x.id});await V.state(r.s);if(r.r.left?.length)E.textContent='这几件后来又有人改过，没有动：'+r.r.left.join('、')},b)},'撤回');return el('li',{},el('div',{},x.say||x.tool,el('small',{},new Date(x.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))),b)}),seen=s.clients.map(c=>c.seen).filter(Boolean).sort().pop();
+  put(el('h1',{},'Claude 连着'),el('p',{},'你是 '+s.name+'。'+(seen?'Claude 上次来是 '+new Date(seen).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'。':'Claude 还没有来过。')),el('div',{className:'k'},f,k),E,el('h2',{},'Claude 写过的'),L.length?el('ul',{className:'k'},...L):el('p',{},'还没有。'),off,el('button',{className:'g',on:V.out},'登出'))},
+ out(){call('out').catch(()=>{});T='';V.login()}
+};
+V.login()})();
+</script></body></html>
